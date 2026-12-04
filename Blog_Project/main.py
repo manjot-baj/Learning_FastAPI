@@ -62,8 +62,8 @@ def get_post_page(
     raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Post not found")
 
 
-@app.get("/users/{user_id}/posts/", include_in_schema=False, name="user_posts")
-def user_posts_page(
+@app.get("/users/{user_id}/posts/", include_in_schema=False)
+def get_user_page(
     request: Request,
     user_id: int,
     db: Annotated[Session, Depends(get_db)],
@@ -135,7 +135,7 @@ def create_user(user: UserCreate, db: Annotated[Session, Depends(get_db)]):
 
 
 @app.get("/api/users/{user_id}/", response_model=UserResponse)
-def get_user(user_id: int, db: Annotated[Session, Depends(get_db)]):
+def get_user_page(user_id: int, db: Annotated[Session, Depends(get_db)]):
     result = db.execute(select(models.User).where(models.User.id == user_id))
     user = result.scalars().first()
     if user:
@@ -193,7 +193,7 @@ def create_post(post: PostCreate, db: Annotated[Session, Depends(get_db)]):
     return new_post
 
 
-@app.get("/api/users/{post_id}/", response_model=PostResponse)
+@app.get("/api/posts/{post_id}/", response_model=PostResponse)
 def get_post(post_id: int, db: Annotated[Session, Depends(get_db)]):
     result = db.execute(select(models.Post).where(models.Post.id == post_id))
     post = result.scalars().first()
