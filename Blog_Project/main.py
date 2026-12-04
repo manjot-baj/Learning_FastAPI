@@ -135,7 +135,7 @@ def create_user(user: UserCreate, db: Annotated[Session, Depends(get_db)]):
 
 
 @app.get("/api/users/{user_id}/", response_model=UserResponse)
-def get_user_page(user_id: int, db: Annotated[Session, Depends(get_db)]):
+def get_user(user_id: int, db: Annotated[Session, Depends(get_db)]):
     result = db.execute(select(models.User).where(models.User.id == user_id))
     user = result.scalars().first()
     if user:
