@@ -155,7 +155,7 @@ async def update_user(
     if user_data.username is not None and user_data.username != current_user.username:
         result = await db.execute(
             select(models.User).where(
-                func.lower(models.User.username) == current_user.username.lower()
+                func.lower(models.User.username) == user_data.username.lower()
             ),
         )
         existing_user = result.scalars().first()
@@ -169,7 +169,7 @@ async def update_user(
     if user_data.email is not None and user_data.email != current_user.email:
         result = await db.execute(
             select(models.User).where(
-                func.lower(models.User.email) == current_user.email.lower()
+                func.lower(models.User.email) == user_data.email.lower()
             ),
         )
         existing_email = result.scalars().first()
