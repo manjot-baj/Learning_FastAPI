@@ -7,9 +7,9 @@
 
   <!-- Site Info -->
   {% if title %}
-  <title>FastAPI Blog - {{ title }}</title>
+  <title>Articles - {{ title }}</title>
   {% else %}
-  <title>FastAPI Blog</title>
+  <title>Articles</title>
   {% endif %}
   <meta name="description" content="FastAPI Tutorial">
   <meta name="author" content="Corey Schafer">
@@ -65,7 +65,7 @@
   <header class="site-header">
     <nav class="navbar navbar-expand-md bg-steel fixed-top" data-bs-theme="dark">
       <div class="container">
-        <a class="navbar-brand me-4" href="{{ url_for('home') }}">FastAPI Blog</a>
+        <a class="navbar-brand me-4" href="{{ url_for('home') }}">Articles</a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarToggle"
           aria-controls="navbarToggle" aria-expanded="false" aria-label="Toggle navigation">
           <span class="navbar-toggler-icon"></span>
@@ -119,7 +119,7 @@
         {% block content %}
         {% endblock content %}
       </div>
-      <aside class="col-md-4">
+      <!-- <aside class="col-md-4">
         <div class="content-section py-3 px-4 mb-4">
           <h3>Our Sidebar</h3>
           <p class="text-body-secondary">You can put any information here you'd like.</p>
@@ -130,14 +130,14 @@
             <li class="list-group-item">etc</li>
           </ul>
         </div>
-      </aside>
+      </aside> -->
     </div>
   </main>
 
   <footer class="mt-auto py-3 bg-body-tertiary border-top">
     <div class="container text-center">
       <p class="text-body-secondary mb-0">
-        © <span id="year"></span> Corey Schafer
+        © <span id="year"></span> Articles
       </p>
     </div>
   </footer>
