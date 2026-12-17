@@ -9,7 +9,7 @@ from fastapi import FastAPI, Request, HTTPException, status, Depends
 from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
 from fastapi.exceptions import RequestValidationError
-from sqlalchemy import select
+from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -18,6 +18,7 @@ from schemas import PostResponse
 import models
 from database import Base, engine, get_db
 from routers import users, posts
+from config import settings
 
 # APP CONFIG SECTION
 
@@ -60,16 +61,27 @@ app.include_router(posts.router, prefix="/api/posts", tags=["posts"])
     "/posts", include_in_schema=False, name="posts", response_model=list[PostResponse]
 )
 async def home(request: Request, db: Annotated[AsyncSession, Depends(get_db)]):
+    count_result = await db.execute(select(func.count()).select_from(models.Post))
+    total = count_result.scalar() or 0
+
     result = await db.execute(
         select(models.Post)
         .options(selectinload(models.Post.author))
         .order_by(models.Post.date_posted.desc())
+        .limit(settings.posts_per_page)
     )
     posts = result.scalars().all()
+
+    has_more = len(posts) < total
     return templates.TemplateResponse(
         request,
         "home.html",
-        {"posts": posts, "title": "Home"},
+        {
+            "posts": posts,
+            "title": "Home",
+            "limit": settings.posts_per_page,
+            "has_more": has_more,
+        },
     )
 
 
@@ -94,7 +106,7 @@ async def get_post_page(
 
 
 @app.get("/users/{user_id}/posts/", include_in_schema=False)
-async def get_user_page(
+async def get_user_post_page(
     request: Request,
     user_id: int,
     db: Annotated[AsyncSession, Depends(get_db)],
@@ -107,17 +119,32 @@ async def get_user_page(
             detail="User not found",
         )
 
+    count_result = await db.execute(
+        select(func.count())
+        .select_from(models.Post)
+        .where(models.Post.user_id == user_id),
+    )
+    total = count_result.scalar() or 0
+
     result = await db.execute(
         select(models.Post)
         .options(selectinload(models.Post.author))
         .where(models.Post.user_id == user_id)
         .order_by(models.Post.date_posted.desc())
+        .limit(settings.posts_per_page)
     )
     posts = result.scalars().all()
+    has_more = len(posts) < total
     return templates.TemplateResponse(
         request,
         "user_posts.html",
-        {"posts": posts, "user": user, "title": f"{user.username}'s Posts"},
+        {
+            "posts": posts,
+            "user": user,
+            "title": f"{user.username}'s Posts",
+            "limit": settings.posts_per_page,
+            "has_more": has_more,
+        },
     )
 
 
