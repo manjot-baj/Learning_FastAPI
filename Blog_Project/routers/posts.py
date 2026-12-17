@@ -5,6 +5,7 @@ from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from config import settings
 from schemas import PostCreate, PostResponse, PostUpdate, PaginatedPostsResponse
 import models
 from database import get_db
@@ -17,7 +18,7 @@ router = APIRouter()
 async def get_posts(
     db: Annotated[AsyncSession, Depends(get_db)],
     skip: Annotated[int, Query(ge=0)] = 0,
-    limit: Annotated[int, Query(ge=1, le=100)] = 10,
+    limit: Annotated[int, Query(ge=1, le=100)] = settings.posts_per_page,
 ):
 
     count_result = await db.execute(select(func.count()).select_from(models.Post))
